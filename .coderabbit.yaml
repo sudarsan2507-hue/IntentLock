@@ -1,0 +1,8 @@
+language: en-US
+reviews:
+  profile: chill
+  auto_review:
+    enabled: true
+  path_instructions:
+    - path: "src/**/*.ts*"
+      instructions: "Check that camera and microphone streams are always released, and that health numbers are never shown as a diagnosis."
