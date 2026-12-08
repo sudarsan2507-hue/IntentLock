@@ -73,7 +73,7 @@ export async function deleteAudio(key: string): Promise<void> {
 export async function clearAll(): Promise<void> {
   const meds = await getMedicines();
   await Promise.all(meds.filter((m) => m.audioKey).map((m) => deleteAudio(m.audioKey!)));
-  await Promise.all(Object.values(K).map((k) => del(k, db())));
+  await Promise.all([...Object.values(K), 'value:painRest'].map((k) => del(k, db())));
 }
 
 export const dayKey = (t: number | Date = Date.now()) => {
@@ -82,3 +82,11 @@ export const dayKey = (t: number | Date = Date.now()) => {
   const day = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${m}-${day}`;
 };
+
+/** Small named values, such as the resting face used by the pain watch. */
+export async function getValue<T>(key: string): Promise<T | undefined> {
+  return get<T>(`value:${key}`, db());
+}
+export async function setValue<T>(key: string, value: T): Promise<void> {
+  await set(`value:${key}`, value, db());
+}

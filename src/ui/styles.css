@@ -147,7 +147,7 @@ main.page { width: min(1080px, 100%); margin: 0 auto; padding: 20px 16px 48px; f
 .ring { width: 220px; height: 220px; }
 
 .video-box { position: relative; border-radius: var(--radius); overflow: hidden; background: #0b1414; aspect-ratio: 4 / 3; }
-.video-box video, .video-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.video-box video, .video-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; transform: scaleX(-1); }
 .video-box .overlay-msg { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px; }
 
 .note { border-left: 4px solid var(--accent); background: #fff8eb; padding: 12px 14px; border-radius: 10px; font-size: 15px; }

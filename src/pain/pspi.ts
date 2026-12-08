@@ -76,7 +76,7 @@ export class PainSession {
   private closedSince = -1;
   peak = 0;
 
-  constructor(private rest: Blend = {}) {}
+  constructor(readonly rest: Blend = {}) {}
 
   add(b: Blend, tMs: number): number {
     const au = actionUnits(b, this.rest);
