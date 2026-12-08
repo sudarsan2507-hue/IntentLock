@@ -1,5 +1,5 @@
-import { Download, Info, RotateCcw, TriangleAlert, UserRound } from 'lucide-react';
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { CloudDownload, CloudOff, Download, Info, RotateCcw, TriangleAlert, UserRound } from 'lucide-react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { assess } from '../core/alerts';
 import { compareReading, DAY, referenceReadings, robustBaseline } from '../core/baseline';
 import { formatValue, metricById, TRACKS } from '../core/metrics';
@@ -8,6 +8,7 @@ import type { Reading, Track } from '../core/types';
 import { adherence } from '../meds/adherence';
 import { Chip, LEVEL_TEXT, Sparkline } from '../ui/components';
 import { TRACK_ICON } from '../ui/icons';
+import { modelsCached, saveForOffline } from '../ui/offline';
 import { useApp } from '../ui/state';
 import { Setup } from './Setup';
 
@@ -139,6 +140,7 @@ export function Dashboard() {
       </div>
 
       <div className="row">
+        <OfflineButton />
         <button className="btn ghost" onClick={exportData}><Download size={20} /> Export for a doctor</button>
         <button className="btn ghost" onClick={() => setEditing(true)}><UserRound size={20} /> Edit {patient.name}</button>
         <button className="btn ghost" onClick={async () => {
@@ -181,5 +183,28 @@ function MetricLine({ metric, reading, history, colour }: { metric: string; read
       </div>
       <Sparkline values={series.map((r) => r.metrics[metric])} usual={base?.centre} spread={base?.spread} colour={colour} width={170} />
     </div>
+  );
+}
+
+function OfflineButton() {
+  const [state, setState] = useState<'checking' | 'missing' | 'saving' | 'ready' | 'error'>('checking');
+  const [progress, setProgress] = useState('');
+  useEffect(() => {
+    void modelsCached().then((ok) => setState(ok ? 'ready' : 'missing'));
+  }, []);
+  if (state === 'ready') return <span className="chip lv-ok" style={{ minHeight: 56, padding: '0 18px' }}><CloudOff size={18} /> Ready to use offline</span>;
+  return (
+    <button className="btn ghost" disabled={state === 'saving' || state === 'checking'} onClick={async () => {
+      setState('saving');
+      try {
+        await saveForOffline((d, t) => setProgress(`${d} of ${t}`));
+        setState((await modelsCached()) ? 'ready' : 'error');
+      } catch {
+        setState('error');
+      }
+    }}>
+      <CloudDownload size={20} />
+      {state === 'saving' ? `Saving ${progress}…` : state === 'error' ? 'Saving failed, try again' : 'Save for offline use (25 MB)'}
+    </button>
   );
 }
