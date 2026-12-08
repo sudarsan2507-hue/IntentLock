@@ -101,7 +101,8 @@ export function assess(history: Reading[], meds?: MedicineSignal, now = Date.now
   }
 
   findings.sort((a, b) => Number(b.persistent) - Number(a.persistent) || b.z - a.z);
-  const flaggedTracks = [...new Set(findings.filter((f) => f.persistent).map((f) => f.track))];
+  const flaggedSet = new Set(findings.filter((f) => f.persistent).map((f) => f.track));
+  const flaggedTracks = TRACKS.map((t) => t.id).filter((t) => flaggedSet.has(t));
 
   let level: AlertLevel;
   if (flaggedTracks.length >= 2) level = 'urgent';
