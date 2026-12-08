@@ -4,6 +4,7 @@ import { TRACKS } from './core/metrics';
 import type { Track } from './core/types';
 import { speak } from './ui/speak';
 import { AppProvider, useApp, useRoute } from './ui/state';
+import { VoicePage } from './voice/VoicePage';
 import './ui/styles.css';
 
 export const TRACK_ICON: Record<Track, ReactNode> = {
@@ -61,6 +62,9 @@ function Shell() {
   switch (route) {
     case '':
       page = <Home />;
+      break;
+    case 'voice':
+      page = <VoicePage />;
       break;
     default:
       page = <Placeholder name={route} />;
