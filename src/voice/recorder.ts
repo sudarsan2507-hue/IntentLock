@@ -17,7 +17,15 @@ export async function startRecording(onLevel: (rms: number) => void): Promise<Re
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
   });
-  const ctx = new AudioContext();
+  let ctx: AudioContext;
+  try {
+    ctx = new AudioContext();
+    // Some browsers start the context suspended until a user gesture has been seen.
+    if (ctx.state === 'suspended') await ctx.resume();
+  } catch (e) {
+    stream.getTracks().forEach((t) => t.stop());
+    throw e;
+  }
   const source = ctx.createMediaStreamSource(stream);
   // ScriptProcessorNode is deprecated but is still the one capture path every browser supports.
   const node = ctx.createScriptProcessor(4096, 1, 1);
@@ -35,7 +43,11 @@ export async function startRecording(onLevel: (rms: number) => void): Promise<Re
   mute.gain.value = 0;
   node.connect(mute).connect(ctx.destination);
 
+  let released = false;
   const release = () => {
+    if (released) return;
+    released = true;
+    node.onaudioprocess = null;
     node.disconnect();
     source.disconnect();
     stream.getTracks().forEach((t) => t.stop());
