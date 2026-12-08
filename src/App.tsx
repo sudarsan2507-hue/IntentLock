@@ -1,8 +1,99 @@
+import { Activity, HandHeart, HeartPulse, Mic, Pill, Settings, UserRound, Volume2 } from 'lucide-react';
+import type { CSSProperties, ReactNode } from 'react';
+import { TRACKS } from './core/metrics';
+import type { Track } from './core/types';
+import { speak } from './ui/speak';
+import { AppProvider, useApp, useRoute } from './ui/state';
+import './ui/styles.css';
+
+export const TRACK_ICON: Record<Track, ReactNode> = {
+  voice: <Mic size={30} />,
+  meds: <Pill size={30} />,
+  pain: <HeartPulse size={30} />,
+  move: <Activity size={30} />,
+};
+
+/** Spoken names for the home tiles, so a person who cannot read can find each one. */
+const TILE_SAY: Record<Track, string> = {
+  voice: 'Talk to me for thirty seconds',
+  meds: 'Your medicines',
+  pain: 'Pain check',
+  move: 'Stand up test',
+};
+
+function Home() {
+  const { patient } = useApp();
+  return (
+    <main className="page">
+      <div className="tiles">
+        {TRACKS.map((t) => (
+          <div key={t.id} className="tile-wrap" style={{ '--c': t.colour } as CSSProperties}>
+            <a className="tile" href={`#/${t.id}`}>
+              <span aria-hidden style={{ transform: 'scale(2)', margin: '18px 0 8px' }}>{TRACK_ICON[t.id]}</span>
+              <span className="tile-name">{t.short}</span>
+            </a>
+            <button
+              className="tile-say"
+              aria-label={`Read aloud: ${t.short}`}
+              onClick={() => speak(TILE_SAY[t.id], patient?.voiceLang)}
+            >
+              <Volume2 size={20} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+function Placeholder({ name }: { name: string }) {
+  return (
+    <main className="page">
+      <div className="card empty">{name} is coming in the next step.</div>
+    </main>
+  );
+}
+
+function Shell() {
+  const { mode, setMode, patient, ready } = useApp();
+  const [route] = useRoute();
+  let page: ReactNode;
+  switch (route) {
+    case '':
+      page = <Home />;
+      break;
+    default:
+      page = <Placeholder name={route} />;
+  }
+  return (
+    <div className="app">
+      <header className="bar">
+        <a className="bar-title" href="#/" style={{ color: 'inherit', textDecoration: 'none' }}>
+          <HandHeart size={28} aria-hidden />
+          Baseline
+          {patient && <span className="bar-patient">· {patient.name}</span>}
+        </a>
+        <div className="mode" role="group" aria-label="Who is using the app">
+          <button aria-pressed={mode === 'patient'} onClick={() => setMode('patient')}>
+            <UserRound size={18} aria-hidden /> Patient
+          </button>
+          <button aria-pressed={mode === 'caregiver'} onClick={() => setMode('caregiver')}>
+            <Settings size={18} aria-hidden /> Caregiver
+          </button>
+        </div>
+      </header>
+      {ready ? page : null}
+      <footer className="foot">
+        Everything stays on this device. Baseline is a screening aid for caregivers, not a medical device or a diagnosis.
+      </footer>
+    </div>
+  );
+}
+
 export function App() {
   return (
-    <main>
-      <h1>Baseline</h1>
-      <p>An offline care companion that notices when a person drifts from their own normal.</p>
-    </main>
+    <AppProvider>
+      <Shell />
+    </AppProvider>
   );
 }
