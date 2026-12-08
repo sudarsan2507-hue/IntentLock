@@ -7,6 +7,7 @@ import { AppProvider, useApp, useRoute } from './ui/state';
 import { VoicePage } from './voice/VoicePage';
 import { MedsPage } from './meds/MedsPage';
 import { PainPage } from './pain/PainPage';
+import { MovePage } from './move/MovePage';
 import './ui/styles.css';
 
 export const TRACK_ICON: Record<Track, ReactNode> = {
@@ -73,6 +74,9 @@ function Shell() {
       break;
     case 'pain':
       page = <PainPage />;
+      break;
+    case 'move':
+      page = <MovePage />;
       break;
     default:
       page = <Placeholder name={route} />;
