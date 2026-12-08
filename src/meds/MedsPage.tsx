@@ -1,6 +1,7 @@
 import { Pill } from 'lucide-react';
 import { PageHead } from '../ui/components';
 import { useApp } from '../ui/state';
+import { AdherenceCard } from './AdherenceCard';
 import { MedEditor } from './MedEditor';
 import { TakeView } from './TakeView';
 
@@ -13,7 +14,14 @@ export function MedsPage() {
         sub={mode === 'caregiver'
           ? 'A plan described by colour, shape and time of day, with instructions in a familiar voice.'
           : undefined} />
-      {mode === 'caregiver' ? <MedEditor /> : <TakeView />}
+      {mode === 'caregiver' ? (
+        <div className="grid2" style={{ alignItems: 'start' }}>
+          <MedEditor />
+          <AdherenceCard />
+        </div>
+      ) : (
+        <TakeView />
+      )}
     </main>
   );
 }
