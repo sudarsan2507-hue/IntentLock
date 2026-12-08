@@ -1,7 +1,8 @@
-import { Check } from 'lucide-react';
+import { Check, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { newId, savePatient } from '../core/storage';
 import { useApp } from '../ui/state';
+import { loadDemo } from './demo';
 
 export const LANGS = [
   { tag: 'en-IN', name: 'English' },
@@ -53,7 +54,14 @@ export function Setup({ onDone }: { onDone?: () => void }) {
       <p className="muted small" style={{ margin: 0 }}>
         Prompts use the phone's own voices. If a language has no voice installed, record medicine instructions in your own voice instead.
       </p>
-      <button className="btn" onClick={() => void save()}><Check size={22} /> Save</button>
+      <div className="row">
+        <button className="btn" onClick={() => void save()}><Check size={22} /> Save</button>
+        {!patient && (
+          <button className="btn ghost" onClick={async () => { await loadDemo(); await refresh(); onDone?.(); }}>
+            <Sparkles size={20} /> Try a demo patient instead
+          </button>
+        )}
+      </div>
     </div>
   );
 }

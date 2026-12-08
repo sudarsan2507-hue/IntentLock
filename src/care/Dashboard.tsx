@@ -2,7 +2,7 @@ import { Download, Info, RotateCcw, TriangleAlert, UserRound } from 'lucide-reac
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { assess } from '../core/alerts';
 import { compareReading, DAY, referenceReadings, robustBaseline } from '../core/baseline';
-import { metricById, TRACKS } from '../core/metrics';
+import { formatValue, metricById, TRACKS } from '../core/metrics';
 import { clearAll, dayKey } from '../core/storage';
 import type { Reading, Track } from '../core/types';
 import { adherence } from '../meds/adherence';
@@ -25,11 +25,7 @@ const ago = (t: number) => {
   return `${d} days ago`;
 };
 
-const fmt = (metric: string, v: number) => {
-  const d = metricById[metric];
-  if (d?.unit === '% of time') return `${Math.round(v * 100)}%`;
-  return `${v.toFixed(d?.digits ?? 1)} ${d?.unit ?? ''}`;
-};
+const fmt = formatValue;
 
 const WORST = ['learning', 'normal', 'watch', 'flag'];
 
@@ -94,6 +90,11 @@ export function Dashboard() {
             {banner === 'learning'
               ? 'After five check-ins on a track, each new one is compared with their own usual.'
               : 'Every check is within their usual range.'}
+          </p>
+        )}
+        {readings.some((r) => r.demo) && (
+          <p className="note" style={{ marginTop: 12 }}>
+            This is a made-up demo patient with three weeks of history. Use “Start over” below to set up a real person.
           </p>
         )}
         {result.notes.map((n) => <p key={n} className="muted small" style={{ margin: '8px 0 0' }}>{n}</p>)}

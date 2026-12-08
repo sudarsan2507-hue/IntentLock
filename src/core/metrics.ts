@@ -62,3 +62,19 @@ export const TRACKS: { id: Track; title: string; short: string; colour: string }
   { id: 'pain', title: 'Pain watch', short: 'Pain', colour: 'var(--pain)' },
   { id: 'move', title: 'Movement test', short: 'Movement', colour: 'var(--move)' },
 ];
+
+/** Shows a metric value the same way everywhere: "29%", "13.0 s", "1.2 of 16". */
+export function formatValue(metric: string, v: number): string {
+  const d = metricById[metric];
+  if (!d) return v.toFixed(2);
+  if (d.unit === '% of time') return `${Math.round(v * 100)}%`;
+  const scale = /^0–(\d+)$/.exec(d.unit);
+  if (scale) return `${v.toFixed(d.digits)} of ${scale[1]}`;
+  return `${v.toFixed(d.digits)} ${d.unit}`;
+}
+
+/** "a", "a and b", "a, b and c". */
+export function listWords(items: string[]): string {
+  if (items.length < 2) return items.join('');
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}

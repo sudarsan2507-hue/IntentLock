@@ -1,5 +1,5 @@
 import { compareReading, DAY } from './baseline';
-import { metricById, TRACKS } from './metrics';
+import { formatValue, listWords, metricById, TRACKS } from './metrics';
 import type { Reading, Track } from './types';
 
 /**
@@ -42,11 +42,7 @@ const STALE_DAYS = 7;
 export const ADHERENCE_ALERT = 80;
 export const MISSED_IN_A_ROW_ALERT = 3;
 
-const fmt = (metric: string, v: number) => {
-  const def = metricById[metric];
-  const digits = def?.digits ?? 1;
-  return def?.unit === '% of time' ? `${Math.round(v * 100)}%` : `${v.toFixed(digits)}${def?.unit ? ` ${def.unit}` : ''}`;
-};
+const fmt = formatValue;
 
 export function describeFinding(f: Omit<Finding, 'message'>, count: number): string {
   const def = metricById[f.metric];
@@ -113,7 +109,7 @@ export function assess(history: Reading[], meds?: MedicineSignal, now = Date.now
   const reasons = findings.map((f) => f.message);
   if (level === 'urgent') {
     const names = flaggedTracks.map((t) => TRACKS.find((x) => x.id === t)!.short.toLowerCase());
-    reasons.unshift(`Changes in ${names.join(' and ')} at the same time. Please check on them today.`);
+    reasons.unshift(`Changes in ${listWords(names)} at the same time. Please check on them today.`);
   }
   return { level, findings, reasons, flaggedTracks, notes };
 }

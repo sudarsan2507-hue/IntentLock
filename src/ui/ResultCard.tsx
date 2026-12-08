@@ -1,15 +1,10 @@
 import type { CSSProperties } from 'react';
 import { compareReading } from '../core/baseline';
-import { metricById } from '../core/metrics';
+import { formatValue, metricById } from '../core/metrics';
 import type { Reading } from '../core/types';
 import { Chip, LEVEL_TEXT, Sparkline } from './components';
 
-const show = (metric: string, v: number) => {
-  const d = metricById[metric];
-  if (!d) return v.toFixed(2);
-  if (d.unit === '% of time') return `${Math.round(v * 100)}%`;
-  return `${v.toFixed(d.digits)} ${d.unit}`;
-};
+const show = formatValue;
 
 /** Each metric of a reading next to the person's usual value and recent trend. */
 export function ResultCard({ reading, history, colour }: { reading: Reading; history: Reading[]; colour: string }) {
