@@ -106,7 +106,7 @@ main.page { width: min(1080px, 100%); margin: 0 auto; padding: 20px 16px 48px; f
 .small { font-size: 15px; }
 .grid2 { display: grid; gap: 16px; grid-template-columns: 1fr; }
 @media (min-width: 860px) { .grid2 { grid-template-columns: 1fr 1fr; } }
-.stack { display: grid; gap: 16px; }
+.stack { display: grid; gap: 16px; align-content: start; }
 .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 /* Buttons */

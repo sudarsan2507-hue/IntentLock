@@ -1,21 +1,17 @@
-import { Activity, HandHeart, HeartPulse, Mic, Pill, Settings, UserRound, Volume2 } from 'lucide-react';
+import { HandHeart, Settings, UserRound, Volume2 } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { TRACKS } from './core/metrics';
 import type { Track } from './core/types';
+import { TRACK_ICON } from './ui/icons';
 import { speak } from './ui/speak';
 import { AppProvider, useApp, useRoute } from './ui/state';
 import { VoicePage } from './voice/VoicePage';
 import { MedsPage } from './meds/MedsPage';
 import { PainPage } from './pain/PainPage';
 import { MovePage } from './move/MovePage';
+import { Dashboard } from './care/Dashboard';
 import './ui/styles.css';
 
-export const TRACK_ICON: Record<Track, ReactNode> = {
-  voice: <Mic size={30} />,
-  meds: <Pill size={30} />,
-  pain: <HeartPulse size={30} />,
-  move: <Activity size={30} />,
-};
 
 /** Spoken names for the home tiles, so a person who cannot read can find each one. */
 const TILE_SAY: Record<Track, string> = {
@@ -64,7 +60,7 @@ function Shell() {
   let page: ReactNode;
   switch (route) {
     case '':
-      page = <Home />;
+      page = mode === 'caregiver' ? <Dashboard /> : <Home />;
       break;
     case 'voice':
       page = <VoicePage />;
