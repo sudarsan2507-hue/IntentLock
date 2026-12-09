@@ -217,3 +217,41 @@ main.page { width: min(1080px, 100%); margin: 0 auto; padding: 20px 16px 48px; f
 @media (min-width: 860px) { .trust { grid-template-columns: repeat(3, 1fr); } }
 .trust > div { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: 16px; color: var(--ink); font-size: 16px; }
 .trust svg { flex: none; color: var(--brand); }
+
+/* Bottom tab bar (phones) */
+.tabbar { display: none; }
+@media (max-width: 760px) {
+  .tabbar {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+    padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--line); box-shadow: 0 -8px 24px -16px rgba(23, 40, 42, 0.3);
+  }
+  .tab {
+    display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 14px;
+    color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700; min-height: 56px;
+  }
+  .tab-icon { display: grid; place-items: center; width: 44px; height: 30px; border-radius: 999px; transition: background 0.15s ease; }
+  .tab[aria-current='page'] { color: var(--c); }
+  .tab[aria-current='page'] .tab-icon { background: color-mix(in srgb, var(--c) 16%, white); }
+  .tab-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .app:has(.tabbar) .foot { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+  /* Compact header */
+  .bar { padding: max(10px, env(safe-area-inset-top)) 12px 10px; gap: 8px; }
+  .bar-title { font-size: 18px; gap: 8px; min-width: 0; }
+  .bar-patient { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+  .mode button { padding: 8px 10px; }
+  .mode-label { display: none; }
+  .mode button[aria-pressed='true'] .mode-label { display: inline; }
+
+  /* Patient home: four tiles fill the screen above the tab bar */
+  .tiles { gap: 12px; }
+  .tile { min-height: max(170px, calc((100dvh - 64px - 84px - 56px - 12px) / 2)); }
+  main.page { padding: 16px 12px 32px; }
+  .app:has(.tabbar) .page-head .icon-btn[href='#/'] { display: none; }
+  .btn.big { width: 100%; justify-content: center; }
+  .hero { padding: 36px 16px 44px; }
+  .hero-cta .btn { width: 100%; justify-content: center; }
+}

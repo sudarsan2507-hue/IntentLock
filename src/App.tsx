@@ -1,4 +1,4 @@
-import { HandHeart, Settings, UserRound, Volume2 } from 'lucide-react';
+import { HandHeart, House, Settings, UserRound, Volume2 } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { TRACKS } from './core/metrics';
 import type { Track } from './core/types';
@@ -55,6 +55,29 @@ function Placeholder({ name }: { name: string }) {
   );
 }
 
+/** Bottom tab bar for phones: every check is one thumb-tap away. */
+function TabBar({ route }: { route: string }) {
+  const { mode } = useApp();
+  const tabs = [
+    { id: '', label: mode === 'caregiver' ? 'Overview' : 'Home', icon: <House size={24} aria-hidden />, colour: 'var(--brand)' },
+    ...TRACKS.map((t) => ({ id: t.id as string, label: t.short, icon: TRACK_ICON[t.id], colour: t.colour })),
+  ];
+  return (
+    <nav className="tabbar" aria-label="Sections">
+      {tabs.map((t) => {
+        const on = route === t.id || (t.id === '' && route === 'setup');
+        return (
+          <a key={t.id || 'home'} href={`#/${t.id}`} className="tab" aria-current={on ? 'page' : undefined}
+            style={{ '--c': t.colour } as CSSProperties}>
+            <span className="tab-icon">{t.icon}</span>
+            <span className="tab-label">{t.label}</span>
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
 function Shell() {
   const { mode, setMode, patient, ready } = useApp();
   const [route] = useRoute();
@@ -90,15 +113,16 @@ function Shell() {
           {patient && <span className="bar-patient">· {patient.name}</span>}
         </a>
         <div className="mode" role="group" aria-label="Who is using the app">
-          <button aria-pressed={mode === 'patient'} onClick={() => setMode('patient')}>
-            <UserRound size={18} aria-hidden /> Patient
+          <button aria-pressed={mode === 'patient'} aria-label="Patient mode" onClick={() => setMode('patient')}>
+            <UserRound size={18} aria-hidden /> <span className="mode-label">Patient</span>
           </button>
-          <button aria-pressed={mode === 'caregiver'} onClick={() => setMode('caregiver')}>
-            <Settings size={18} aria-hidden /> Caregiver
+          <button aria-pressed={mode === 'caregiver'} aria-label="Caregiver mode" onClick={() => setMode('caregiver')}>
+            <Settings size={18} aria-hidden /> <span className="mode-label">Caregiver</span>
           </button>
         </div>
       </header>
       {ready ? page : null}
+      {ready && patient && <TabBar route={route} />}
       <footer className="foot">
         Everything stays on this device. Baseline is a screening aid for caregivers, not a medical device or a diagnosis.
       </footer>
