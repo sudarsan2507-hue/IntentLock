@@ -1,5 +1,6 @@
 import { HandHeart, House, Settings, UserRound, Volume2 } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
+import { MotionConfig } from 'motion/react';
 import { TRACKS } from './core/metrics';
 import type { Track } from './core/types';
 import { TRACK_ICON } from './ui/icons';
@@ -132,8 +133,10 @@ function Shell() {
 
 export function App() {
   return (
-    <AppProvider>
-      <Shell />
-    </AppProvider>
+    <MotionConfig reducedMotion="user">
+      <AppProvider>
+        <Shell />
+      </AppProvider>
+    </MotionConfig>
   );
 }

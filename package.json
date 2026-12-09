@@ -15,8 +15,10 @@
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "5.3.0",
     "@mediapipe/tasks-vision": "1.2.3",
+    "@number-flow/react": "0.6.2",
     "idb-keyval": "6.3.0",
     "lucide-react": "1.78.0",
+    "motion": "14.14.0",
     "pitchfinder": "2.3.4",
     "react": "19.1.10",
     "react-dom": "19.1.10"

@@ -1,22 +1,92 @@
-import { ArrowRight, BellRing, HandHeart, LineChart, ShieldCheck, Sparkles, UserPlus, WifiOff } from 'lucide-react';
-import { useState, type CSSProperties } from 'react';
+import { ArrowRight, ArrowUpRight, Check, X } from 'lucide-react';
+import { motion, useInView, type Variants } from 'motion/react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { loadDemo } from '../care/demo';
 import type { Track } from '../core/types';
-import { TRACK_ICON } from './icons';
+import { BaselineStory } from './BaselineStory';
 import { useApp } from './state';
 
-const TRACK_CARDS: { id: Track; no: string; title: string; does: string }[] = [
-  { id: 'voice', no: '01', title: 'Voice as a vital sign', does: 'A 30-second voice note. Pace, pauses, pitch and breathiness, compared with their usual voice.' },
-  { id: 'meds', no: '02', title: "Care for patients who can't read", does: 'Pills as pictures, time of day as the sky, instructions in a family voice. Tap ✓ or ✗.' },
-  { id: 'pain', no: '03', title: "Health for those who can't speak up", does: 'The camera reads pain in the face and the mic hears moaning, measured from their resting face.' },
-  { id: 'move', no: '04', title: 'Catching injuries before they happen', does: 'Five stand-ups from a chair plus standing sway. Slower or shakier than usual means fall risk.' },
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const HEADLINE = ['Notice', 'when', 'someone', 'drifts', 'from', 'their', 'own', 'normal.'];
+const word: Variants = {
+  hidden: { opacity: 0, y: '0.4em', filter: 'blur(8px)' },
+  show: (i: number) => ({ opacity: 1, y: 0, filter: 'blur(0px)', transition: { delay: 0.08 + i * 0.06, duration: 0.7, ease: EASE } }),
+};
+const rise: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  show: (d: number = 0) => ({ opacity: 1, y: 0, transition: { delay: d, duration: 0.7, ease: EASE } }),
+};
+
+/* Small pictures of what each check actually measures, played once when they scroll into view. */
+const BARS = [6, 10, 16, 9, 22, 28, 18, 12, 26, 30, 20, 8, 4, 14, 24, 19, 27, 15, 9, 21, 25, 11, 6, 17];
+function VoiceViz({ on }: { on: boolean }) {
+  return (
+    <div className="viz viz-voice" aria-hidden>
+      {BARS.map((h, i) => (
+        <motion.i key={i} style={{ height: h * 1.6 }} initial={{ scaleY: 0.1, opacity: 0.3 }}
+          animate={on ? { scaleY: 1, opacity: 1 } : {}} transition={{ delay: i * 0.025, duration: 0.5, ease: EASE }} />
+      ))}
+    </div>
+  );
+}
+function MedsViz({ on }: { on: boolean }) {
+  const days = [true, true, true, false, true, false, false];
+  return (
+    <div className="viz viz-meds" aria-hidden>
+      {days.map((ok, i) => (
+        <motion.span key={i} className={ok ? 'ok' : 'miss'} initial={{ scale: 0, rotate: -30 }}
+          animate={on ? { scale: 1, rotate: 0 } : {}} transition={{ delay: i * 0.09, type: 'spring', stiffness: 420, damping: 18 }}>
+          {ok ? <Check size={16} strokeWidth={3} /> : <X size={16} strokeWidth={3} />}
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+function MeterViz({ on, usual, today, max, unit }: { on: boolean; usual: number; today: number; max: number; unit: string }) {
+  return (
+    <div className="viz viz-meter" aria-hidden>
+      <div className="viz-track">
+        <span className="viz-usual" style={{ left: `${(usual / max) * 100}%` }} />
+        <motion.span className="viz-fill" initial={{ width: 0 }} animate={on ? { width: `${(today / max) * 100}%` } : {}}
+          transition={{ duration: 1.1, ease: EASE, delay: 0.15 }} />
+      </div>
+      <div className="viz-legend"><span>usual {usual}{unit}</span><b>today {today}{unit}</b></div>
+    </div>
+  );
+}
+
+const TRACK_ROWS: { id: Track; no: string; title: string; does: string; viz: (on: boolean) => ReactNode }[] = [
+  { id: 'voice', no: '01', title: 'Voice as a vital sign',
+    does: 'Thirty seconds of everyday talk. Pace, pauses, pitch and breathiness, never the words.',
+    viz: (on) => <VoiceViz on={on} /> },
+  { id: 'meds', no: '02', title: 'Care for patients who can’t read',
+    does: 'Pills drawn as they look, the time of day as the sky, instructions in a family member’s voice.',
+    viz: (on) => <MedsViz on={on} /> },
+  { id: 'pain', no: '03', title: 'Health for those who can’t speak up',
+    does: 'The camera reads a grimace against their resting face; the microphone listens for moaning.',
+    viz: (on) => <MeterViz on={on} usual={0.7} today={3.4} max={8} unit="" /> },
+  { id: 'move', no: '04', title: 'Catching injuries before they happen',
+    does: 'Five stand-ups from a chair and thirty seconds of standing still. Slower or shakier means fall risk.',
+    viz: (on) => <MeterViz on={on} usual={10.7} today={13} max={16} unit=" s" /> },
 ];
 
-const STEPS = [
-  { icon: <UserPlus size={22} />, title: 'Learn their normal', text: 'A week of short daily checks sets one person’s own baseline.' },
-  { icon: <LineChart size={22} />, title: 'Compare every check', text: 'Each reading is scored against that baseline, not a population average.' },
-  { icon: <BellRing size={22} />, title: 'Alert only on repeats', text: 'A change on 2 of the last 3 checks reaches the caregiver, with the reason in plain words.' },
-];
+function TrackRow({ row, index }: { row: (typeof TRACK_ROWS)[number]; index: number }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const on = useInView(ref, { once: true, amount: 0.5 });
+  return (
+    <motion.a ref={ref} href={`#/${row.id}`} className="track-row" style={{ '--c': `var(--${row.id})` } as CSSProperties}
+      variants={rise} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} custom={index * 0.05}>
+      <span className="track-row-no">{row.no}</span>
+      <div className="track-row-text">
+        <h3>{row.title}</h3>
+        <p>{row.does}</p>
+      </div>
+      <div className="track-row-viz">{row.viz(on)}</div>
+      <ArrowUpRight className="track-row-go" size={26} aria-hidden />
+    </motion.a>
+  );
+}
 
 export function Landing() {
   const { setMode, refresh } = useApp();
@@ -37,61 +107,43 @@ export function Landing() {
   return (
     <main className="landing">
       <section className="hero">
-        <div className="hero-inner">
-          <span className="hero-badge"><HandHeart size={16} aria-hidden /> HealthTech Buildathon · all 4 tracks</span>
-          <h1>Notice when someone drifts from <em>their own</em> normal.</h1>
-          <p>
-            Baseline is an offline care companion for older people, people who can’t read and people who can’t say they
-            are in pain. Four quick checks a day, and a plain-words alert for the family when something changes.
-          </p>
-          <div className="hero-cta">
-            <button className="btn big cta" onClick={demo} disabled={loading}>
-              <Sparkles size={22} /> {loading ? 'Loading demo…' : 'Try the demo'}
-            </button>
-            <button className="btn big ghost-light" onClick={setup}>
-              Set up a person <ArrowRight size={22} />
-            </button>
-          </div>
-          <p className="hero-note">The demo loads a made-up patient with three weeks of history. Nothing leaves this device.</p>
+        <div className="hero-copy">
+          <motion.p className="eyebrow" variants={rise} initial="hidden" animate="show">Baseline · offline care companion</motion.p>
+          <h1 aria-label={HEADLINE.join(' ')}>
+            {HEADLINE.map((w, i) => (
+              <motion.span key={i} className={i === 5 || i === 6 ? 'accent' : undefined} variants={word} initial="hidden"
+                animate="show" custom={i} aria-hidden>
+                {w}{' '}
+              </motion.span>
+            ))}
+          </h1>
+          <motion.p className="lede" variants={rise} initial="hidden" animate="show" custom={0.55}>
+            One person’s voice, medicines, face and footing, checked for a minute a day and compared only with
+            themselves. The family hears about it when a change repeats, in plain words.
+          </motion.p>
+          <motion.div className="hero-cta" variants={rise} initial="hidden" animate="show" custom={0.7}>
+            <motion.button className="btn big cta" onClick={demo} disabled={loading} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
+              {loading ? 'Loading…' : 'See the three-week demo'} <ArrowRight size={20} />
+            </motion.button>
+            <button className="btn big link-btn" onClick={setup}>Set up a person</button>
+          </motion.div>
+          <motion.p className="fine" variants={rise} initial="hidden" animate="show" custom={0.85}>
+            Works offline · nothing leaves the phone · patient screens need no reading
+          </motion.p>
         </div>
+        <motion.div className="hero-visual" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.35, duration: 0.9, ease: EASE }}>
+          <BaselineStory />
+        </motion.div>
       </section>
 
-      <section className="land-section">
-        <h2>Four tracks, one baseline</h2>
-        <div className="track-cards">
-          {TRACK_CARDS.map((t) => (
-            <a key={t.id} className="track-card" href={`#/${t.id}`} style={{ '--c': `var(--${t.id})` } as CSSProperties}>
-              <div className="track-card-top">
-                <span className="track-icon" aria-hidden>{TRACK_ICON[t.id]}</span>
-                <span className="track-no">{t.no}</span>
-              </div>
-              <h3>{t.title}</h3>
-              <p>{t.does}</p>
-              <span className="track-go">Open <ArrowRight size={16} aria-hidden /></span>
-            </a>
-          ))}
+      <section className="tracks">
+        <motion.h2 variants={rise} initial="hidden" whileInView="show" viewport={{ once: true }}>
+          Four checks. <span className="muted">One baseline.</span>
+        </motion.h2>
+        <div className="track-list">
+          {TRACK_ROWS.map((row, i) => <TrackRow key={row.id} row={row} index={i} />)}
         </div>
-      </section>
-
-      <section className="land-section">
-        <h2>How it works</h2>
-        <ol className="steps">
-          {STEPS.map((s, i) => (
-            <li key={s.title}>
-              <span className="step-icon" aria-hidden>{s.icon}</span>
-              <div>
-                <h3><span className="step-no">{i + 1}</span>{s.title}</h3>
-                <p>{s.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="land-section trust">
-        <div><WifiOff size={22} aria-hidden /><span><b>Works offline</b> after the first visit</span></div>
-        <div><ShieldCheck size={22} aria-hidden /><span><b>Private:</b> no account, nothing uploaded</span></div>
-        <div><HandHeart size={22} aria-hidden /><span><b>Patient mode</b> needs no reading at all</span></div>
       </section>
     </main>
   );
