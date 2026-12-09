@@ -1,13 +1,15 @@
 # Baseline · offline care companion
 
-**Live app:** https://sudarsan2507-hue.github.io/IntentLock/ · open it, tap **“See a demo with three weeks of history”**.
+### ▶ [Open the live app](https://sudarsan2507-hue.github.io/IntentLock/) · `https://sudarsan2507-hue.github.io/IntentLock/`
+
+Tap **“See the three-week demo”** to load a made-up patient with three weeks of history. Works on phones and offline.
 
 Baseline notices when a person drifts away from **their own normal**. It is built for the
 four tracks of the HealthTech Buildathon in one app, for older people, people who cannot
 read, and people who cannot say they are in pain, and for the family member who looks
 after them.
 
-![Caregiver dashboard with the demo patient](docs/dashboard.png)
+![Landing page: one person's speech rate stays in their usual range, one bad day is ignored, three slower checks raise an alert](docs/landing.png)
 
 | Track | What the person does | What Baseline measures |
 |---|---|---|
@@ -37,9 +39,11 @@ every day. Baseline compares each new check with the same person's previous week
   the medicine editor, and **Export for a doctor** (a JSON file of all readings).
 
 <p float="left">
-  <img src="docs/home.png" width="49%" alt="Home screen in patient mode" />
-  <img src="docs/medicines.png" width="49%" alt="Medicine screen without text" />
+  <img src="docs/demo.gif" width="30%" alt="Phone recording: landing chart, track list, demo and tab bar" />
+  <img src="docs/phone-screens.png" width="68%" alt="Patient home, caregiver alert, medicines and voice check-in on a phone" />
 </p>
+
+![Caregiver dashboard with the demo patient](docs/dashboard.png)
 
 ## How each measure works
 
@@ -85,9 +89,16 @@ GitHub App on this repository and it reviews every pull request automatically.
 
 ## Tech
 
-React 19, TypeScript, Vite, `@mediapipe/tasks-vision` (face and pose models, Apache-2.0),
-`pitchfinder` (YIN), `idb-keyval`, `vite-plugin-pwa`, Lucide icons, Atkinson Hyperlegible
-font (made for low-vision readers), Vitest.
+| Library | Used for |
+|---|---|
+| React 19, TypeScript, Vite | App and build |
+| [Motion](https://github.com/motiondivision/motion) | Landing chart, scroll reveals, tab indicator, page transitions |
+| [NumberFlow](https://github.com/barvian/number-flow) | Rolling numbers (countdown, adherence) |
+| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | Face and pose models, on the device (Apache-2.0) |
+| [pitchfinder](https://github.com/peterkhayes/pitchfinder) | YIN pitch tracking for voice features |
+| idb-keyval, vite-plugin-pwa | Local storage and offline install |
+| Lucide, Atkinson Hyperlegible | Icons, and a font made for low-vision readers |
+| Vitest | 64 unit tests |
 
 ## Limits
 
