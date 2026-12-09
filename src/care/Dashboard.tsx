@@ -1,3 +1,4 @@
+import NumberFlow from '@number-flow/react';
 import { CloudDownload, CloudOff, Download, Info, RotateCcw, TriangleAlert, UserRound } from 'lucide-react';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { assess } from '../core/alerts';
@@ -114,7 +115,7 @@ export function Dashboard() {
                 {med?.pct !== undefined ? (
                   <div className="row" style={{ justifyContent: 'space-between', marginTop: 10 }}>
                     <div>
-                      <div style={{ fontSize: 30, fontWeight: 700 }}>{Math.round(med.pct)}%</div>
+                      <div style={{ fontSize: 30, fontWeight: 700 }}><NumberFlow value={Math.round(med.pct)} suffix="%" /></div>
                       <div className="muted small">doses taken, last 7 days</div>
                     </div>
                     <Sparkline values={medSeries} usual={100} spread={5} colour={t.colour} />

@@ -1,6 +1,6 @@
 import { HandHeart, House, Settings, UserRound, Volume2 } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
-import { MotionConfig } from 'motion/react';
+import { MotionConfig, motion } from 'motion/react';
 import { TRACKS } from './core/metrics';
 import type { Track } from './core/types';
 import { TRACK_ICON } from './ui/icons';
@@ -29,11 +29,13 @@ function Home() {
     <main className="page">
       <div className="tiles">
         {TRACKS.map((t) => (
-          <div key={t.id} className="tile-wrap" style={{ '--c': t.colour } as CSSProperties}>
-            <a className="tile" href={`#/${t.id}`}>
+          <motion.div key={t.id} className="tile-wrap" style={{ '--c': t.colour } as CSSProperties}
+            initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: TRACKS.indexOf(t) * 0.06, type: 'spring', stiffness: 300, damping: 24 }}>
+            <motion.a className="tile" href={`#/${t.id}`} whileTap={{ scale: 0.96 }}>
               <span aria-hidden style={{ transform: 'scale(2)', margin: '18px 0 8px' }}>{TRACK_ICON[t.id]}</span>
               <span className="tile-name">{t.short}</span>
-            </a>
+            </motion.a>
             <button
               className="tile-say"
               aria-label={`Read aloud: ${t.short}`}
@@ -41,7 +43,7 @@ function Home() {
             >
               <Volume2 size={20} />
             </button>
-          </div>
+          </motion.div>
         ))}
       </div>
     </main>
@@ -70,7 +72,10 @@ function TabBar({ route }: { route: string }) {
         return (
           <a key={t.id || 'home'} href={`#/${t.id}`} className="tab" aria-current={on ? 'page' : undefined}
             style={{ '--c': t.colour } as CSSProperties}>
-            <span className="tab-icon">{t.icon}</span>
+            <span className="tab-icon">
+              {on && <motion.span layoutId="tab-pill" className="tab-pill" transition={{ type: 'spring', stiffness: 520, damping: 38 }} />}
+              {t.icon}
+            </span>
             <span className="tab-label">{t.label}</span>
           </a>
         );
@@ -122,7 +127,12 @@ function Shell() {
           </button>
         </div>
       </header>
-      {ready ? page : null}
+      {ready ? (
+        <motion.div key={route || 'home'} className="route" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+          {page}
+        </motion.div>
+      ) : null}
       {ready && patient && <TabBar route={route} />}
       <footer className="foot">
         Everything stays on this device. Baseline is a screening aid for caregivers, not a medical device or a diagnosis.

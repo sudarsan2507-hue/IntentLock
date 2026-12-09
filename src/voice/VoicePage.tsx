@@ -1,3 +1,4 @@
+import NumberFlow from '@number-flow/react';
 import { FileAudio, Mic, Square, ThumbsUp } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { addReading } from '../core/storage';
@@ -87,16 +88,18 @@ export function VoicePage() {
         sub="Thirty seconds of everyday talk. Changes in how someone speaks can show up before they feel unwell." />
       <div className="grid2">
         <div className="card stack" style={{ '--c': 'var(--voice)', justifyItems: 'center', textAlign: 'center' } as CSSProperties}>
+          <div className="ring-wrap">
           <svg className="ring" viewBox="0 0 120 120" aria-hidden>
             <circle cx="60" cy="60" r="52" fill="none" stroke="color-mix(in srgb, var(--voice) 14%, white)" strokeWidth="10" />
             {progress > 0 && (
               <circle cx="60" cy="60" r="52" fill="none" stroke="var(--voice)" strokeWidth="10" strokeLinecap="round"
                 strokeDasharray={`${progress * 326.7} 326.7`} transform="rotate(-90 60 60)" />
             )}
-            <text x="60" y="70" textAnchor="middle" fontSize="30" fontWeight="700" fill="var(--ink)">
-              {recording ? phase.left : phase.k === 'done' ? '✓' : SECONDS}
-            </text>
           </svg>
+          <div className="ring-num" aria-live="off">
+            {phase.k === 'done' ? '✓' : <NumberFlow value={recording ? phase.left : SECONDS} trend={-1} />}
+          </div>
+          </div>
           <div className="meter" style={{ width: '100%' }}>
             <i style={{ '--w': `${Math.round(level * 100)}%` } as CSSProperties} />
           </div>

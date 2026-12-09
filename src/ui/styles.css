@@ -37,6 +37,8 @@ img { max-width: 100%; }
 :focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
 
 .app { min-height: 100dvh; display: flex; flex-direction: column; }
+.route { flex: 1; display: flex; flex-direction: column; }
+.route > main { flex: 1; }
 
 /* Header */
 .bar {
@@ -84,7 +86,6 @@ main.page { width: min(1080px, 100%); margin: 0 auto; padding: 20px 16px 48px; f
   transition: transform 0.15s ease;
 }
 .tile:hover { transform: translateY(-2px); }
-.tile:active { transform: scale(0.98); }
 .tile-name { font-size: 22px; font-weight: 700; }
 .tile-state {
   position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%;
@@ -144,7 +145,9 @@ main.page { width: min(1080px, 100%); margin: 0 auto; padding: 20px 16px 48px; f
 .meter > i { display: block; height: 100%; width: var(--w, 0%); background: var(--c); transition: width 0.08s linear; }
 
 .big-number { font-size: clamp(48px, 9vw, 84px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.ring { width: 220px; height: 220px; }
+.ring { width: 220px; height: 220px; display: block; }
+.ring-wrap { position: relative; width: 220px; height: 220px; }
+.ring-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .video-box { position: relative; border-radius: var(--radius); overflow: hidden; background: #0b1414; aspect-ratio: 4 / 3; }
 .video-box video, .video-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; transform: scaleX(-1); }
@@ -248,9 +251,10 @@ main.page { width: min(1080px, 100%); margin: 0 auto; padding: 20px 16px 48px; f
     display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 14px;
     color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700; min-height: 56px;
   }
-  .tab-icon { display: grid; place-items: center; width: 44px; height: 30px; border-radius: 999px; transition: background 0.15s ease; }
+  .tab-icon { position: relative; display: grid; place-items: center; width: 52px; height: 30px; }
+  .tab-icon svg { position: relative; }
+  .tab-pill { position: absolute; inset: 0; border-radius: 999px; background: color-mix(in srgb, var(--c) 16%, white); }
   .tab[aria-current='page'] { color: var(--c); }
-  .tab[aria-current='page'] .tab-icon { background: color-mix(in srgb, var(--c) 16%, white); }
   .tab-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .app:has(.tabbar) .foot { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
@@ -270,3 +274,4 @@ main.page { width: min(1080px, 100%); margin: 0 auto; padding: 20px 16px 48px; f
   .btn.big { width: 100%; justify-content: center; }
   .hero-cta .btn.cta { width: 100%; }
 }
+.ring circle { transition: stroke-dasharray 1s linear; }
