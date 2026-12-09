@@ -1,5 +1,4 @@
-import { HandHeart, Settings, Sparkles, UserRound, Volume2 } from 'lucide-react';
-import { loadDemo } from './care/demo';
+import { HandHeart, Settings, UserRound, Volume2 } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { TRACKS } from './core/metrics';
 import type { Track } from './core/types';
@@ -11,6 +10,7 @@ import { MedsPage } from './meds/MedsPage';
 import { PainPage } from './pain/PainPage';
 import { MovePage } from './move/MovePage';
 import { Dashboard } from './care/Dashboard';
+import { Landing } from './ui/Landing';
 import './ui/styles.css';
 
 
@@ -22,30 +22,10 @@ const TILE_SAY: Record<Track, string> = {
   move: 'Stand up test',
 };
 
-function Welcome() {
-  const { setMode, refresh } = useApp();
-  return (
-    <div className="card stack" style={{ marginBottom: 18 }}>
-      <h2 style={{ fontSize: 26 }}>An offline care companion</h2>
-      <p style={{ margin: 0 }}>
-        Baseline learns what is normal for one person: their voice, how they take their medicines, their face at rest and
-        how they stand up. Then it tells their caregiver, in plain words, when something drifts.
-      </p>
-      <div className="row">
-        <button className="btn" onClick={() => setMode('caregiver')}><Settings size={20} /> Set up a person</button>
-        <button className="btn ghost" onClick={async () => { await loadDemo(); await refresh(); setMode('caregiver'); }}>
-          <Sparkles size={20} /> See a demo with three weeks of history
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function Home() {
   const { patient } = useApp();
   return (
     <main className="page">
-      {!patient && <Welcome />}
       <div className="tiles">
         {TRACKS.map((t) => (
           <div key={t.id} className="tile-wrap" style={{ '--c': t.colour } as CSSProperties}>
@@ -81,7 +61,10 @@ function Shell() {
   let page: ReactNode;
   switch (route) {
     case '':
-      page = mode === 'caregiver' ? <Dashboard /> : <Home />;
+      page = !patient ? <Landing /> : mode === 'caregiver' ? <Dashboard /> : <Home />;
+      break;
+    case 'setup':
+      page = <Dashboard />;
       break;
     case 'voice':
       page = <VoicePage />;
